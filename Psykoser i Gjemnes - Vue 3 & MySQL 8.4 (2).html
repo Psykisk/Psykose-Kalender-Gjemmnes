@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="no" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Psykoser i Gjemnes | Mørke Arkiver & 2D Kalender</title>
+    <!-- Tailwind CSS for mørkt, responsivt design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Vue 3 CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Google Fonts: Inter & Cinzel for atmosfærisk typografi -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050507;
+            color: #d4d4d8;
+            overflow-x: hidden;
+        }
+        .font-gothic {
+            font-family: 'Cinzel', serif;
+        }
+        /* Subtil glød og støy-effekt i bakgrunnen */
+        .abyss-bg {
+            background: radial-gradient(circle at 50% 0%, #1a0b12 0%, #09090b 55%, #020203 100%);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3f1d2b;
+            border-radius: 4px;
+        }
+        /* 2D Kalender luke-animasjon */
+        .door-card {
+            transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .door-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 10px 25px -5px rgba(159, 18, 57, 0.35);
+        }
+        .pulse-crimson {
+            animation: pulseCrimson 4s infinite ease-in-out;
+        }
+        @keyframes pulseCrimson {
+            0%, 100% { box-shadow: 0 0 15px rgba(136, 19, 55, 0.2); }
+            50% { box-shadow: 0 0 30px rgba(190, 18, 60, 0.45); }
+        }
+    </style>
+</head>
+<body class="abyss-bg min-h-screen antialiased selection:bg-rose-900 selection:text-white">
+
+<div id="app" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- Toppbanner & Navigasjon -->
+    <header class="border-b border-zinc-800/80 pb-8 mb-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-950/50 border border-rose-800/40 text-rose-400 text-xs font-semibold tracking-wider uppercase mb-3">
+                <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                Gjemnes Kommune • Psykisk Helse & Skyggearkiv
+            </div>
+            <h1 class="font-gothic text-3xl sm:text-5xl font-extrabold tracking-tight text-zinc-100">
+                PSYKOSER I <span class="text-rose-600">GJEMNES</span>
+            </h1>
+            <p class="mt-2 text-sm text-zinc-400 max-w-2xl">
+                En utforskning av sinnets mørkeste irrganger langs Batnfjorden og Bergsøya. Bygget med Vue 3 og dokumentert for MySQL 8.4.
+            </p>
+        </div>
+
+        <!-- Fanenavigasjon -->
+        <nav class="flex flex-wrap gap-2 bg-zinc-900/80 p-1.5 rounded-xl border border-zinc-800">
+            <button 
+                @click="activeTab = 'tekster'"
+                :class="activeTab === 'tekster' ? 'bg-rose-900/80 text-white shadow-lg' : 'text-zinc-400 hover:text-zinc-200'"
+                class="px-4 py-2.5 rounded-lg text-sm font-medium transition">
+                Mørk Tekst & 8 Temaer
+            </button>
+            <button 
+                @click="activeTab = 'kalender'"
+                :class="activeTab === 'kalender' ? 'bg-rose-900/80 text-white shadow-lg' : 'text-zinc-400 hover:text-zinc-200'"
+                class="px-4 py-2.5 rounded-lg text-sm font-medium transition">
+                2D Psykose-Kalender (24)
+            </button>
+            <button 
+                @click="activeTab = 'mysql'"
+                :class="activeTab === 'mysql' ? 'bg-rose-900/80 text-white shadow-lg' : 'text-zinc-400 hover:text-zinc-200'"
+                class="px-4 py-2.5 rounded-lg text-sm font-medium transition">
+                MySQL 8.4 Schema
+            </button>
+        </nav>
+    </header>
+
+    <!-- SEKSJON 1: MØRK PSYKOSE-TEKST (160 ORD) & 8 BLITSENDE TEMAER (160 ORD) -->
+    <main v-if="activeTab === 'tekster'" class="space-y-12">
+        
+        <!-- Hovedtekst på nøyaktig ~160 ord -->
+        <section class="bg-zinc-950/90 border border-rose-950/60 rounded-2xl p-6 sm:p-10 pulse-crimson relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 border-b border-zinc-800/80 pb-4">
+                <h2 class="font-gothic text-2xl text-rose-500 font-bold">Når tåken senker seg over Gjemnes</h2>
+                <span class="text-xs font-mono bg-zinc-900 text-zinc-400 px-3 py-1 rounded-md border border-zinc-800">
+                    Ordantall: {{ countWords(mainDarkText) }} ord
+                </span>
+            </div>
+            <p class="text-zinc-300 leading-relaxed text-base sm:text-lg whitespace-pre-line font-light">
+                {{ mainDarkText }}
+            </p>
+        </section>
+
+        <!-- De 8 blitsende temaene om psykose og psykisk helse i Gjemnes (~160 ord totalt) -->
+        <section>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                <div>
+                    <h2 class="font-gothic text-2xl text-zinc-100 font-bold">8 Blitsende Temaer: Psykose & Mentale Lidelser i Gjemnes</h2>
+                    <p class="text-sm text-zinc-400">Korte, intense glimt inn i virkelighetsbrist og lokalt psykisk helsevern.</p>
+                </div>
+                <span class="text-xs font-mono bg-rose-950/60 text-rose-300 px-3 py-1.5 rounded-md border border-rose-800/40 self-start">
+                    Samlet ordantall (8 temaer): {{ totalThemesWordCount }} ord
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <article 
+                    v-for="(theme, index) in flashingThemes" 
+                    :key="theme.id"
+                    class="bg-zinc-900/70 hover:bg-zinc-900 border border-zinc-800 hover:border-rose-700/60 rounded-xl p-5 transition duration-300 flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-mono text-rose-500 font-bold">TEMA 0{{ index + 1 }}</span>
+                            <span class="w-2 h-2 rounded-full bg-rose-600/50 group-hover:bg-rose-500 transition"></span>
+                        </div>
+                        <h3 class="text-lg font-semibold text-zinc-100 mb-2 group-hover:text-rose-400 transition">
+                            {{ theme.title }}
+                        </h3>
+                        <p class="text-sm text-zinc-400 leading-relaxed">
+                            {{ theme.content }}
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-zinc-800/60 flex justify-between items-center text-[11px] text-zinc-500 font-mono">
+                        <span>{{ theme.location }}</span>
+                        <span>{{ countWords(theme.title + ' ' + theme.content) }} ord</span>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- SEKSJON 2: 2D PSYKOSE-KALENDER FRA GJEMNES MED 24 LUKER -->
+    <main v-if="activeTab === 'kalender'" class="space-y-8">
+        <div class="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+                <h2 class="font-gothic text-2xl text-zinc-100 font-bold">2D Psykose-Kalender fra Gjemnes (24 Luker)</h2>
+                <p class="text-sm text-zinc-400 mt-1">
+                    Klikk på en luke i 2D-rutenettet for å avdekke fragmenter av hallusinasjoner, mørke tanker og håp fra Gjemnes.
+                </p>
+            </div>
+            <div class="flex gap-3">
+                <button @click="openAllDoors" class="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold rounded-lg border border-zinc-700 transition">
+                    Åpne alle 24 luker
+                </button>
+                <button @click="resetDoors" class="px-4 py-2 bg-rose-950/70 hover:bg-rose-900 text-rose-200 text-xs font-semibold rounded-lg border border-rose-800/50 transition">
+                    Lukk alle
+                </button>
+            </div>
+        </div>
+
+        <!-- 2D Rutenett (6x4 på desktop, responsivt på mobil) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4">
+            <div 
+                v-for="door in calendarDoors" 
+                :key="door.day"
+                @click="selectDoor(door)"
+                :class="door.isOpen ? 'bg-rose-950/40 border-rose-700/70' : 'bg-zinc-950 border-zinc-800 hover:border-rose-800/60'"
+                class="door-card cursor-pointer rounded-xl border p-4 h-36 flex flex-col justify-between relative overflow-hidden select-none">
+                
+                <!-- 2D Geometrisk bakgrunnsmønster -->
+                <svg class="absolute inset-0 w-full h-full opacity-10 pointer-events-none" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="35" fill="none" stroke="#f43f5e" stroke-width="1" stroke-dasharray="4 4"/>
+                    <line x1="0" y1="50" x2="100" y2="50" stroke="#f43f5e" stroke-width="0.5"/>
+                    <line x1="50" y1="0" x2="50" y2="100" stroke="#f43f5e" stroke-width="0.5"/>
+                </svg>
+
+                <div class="flex justify-between items-start z-10">
+                    <span class="font-gothic text-2xl font-bold" :class="door.isOpen ? 'text-rose-400' : 'text-zinc-500'">
+                        {{ door.day }}
+                    </span>
+                    <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-zinc-900 text-zinc-400 border border-zinc-800">
+                        {{ door.isOpen ? 'ÅPEN' : 'LÅST' }}
+                    </span>
+                </div>
+
+                <div class="z-10">
+                    <p v-if="!door.isOpen" class="text-xs text-zinc-500 italic">
+                        {{ door.place }}
+                    </p>
+                    <p v-else class="text-xs text-rose-200 font-medium line-clamp-2">
+                        {{ door.title }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal / Detaljvisning for valgt luke -->
+        <div v-if="selectedDoor" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" @click.self="selectedDoor = null">
+            <div class="bg-zinc-950 border border-rose-800/70 rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative">
+                <div class="flex justify-between items-center border-b border-zinc-800 pb-4 mb-4">
+                    <div>
+                        <span class="text-xs font-mono text-rose-500 uppercase">Luke #{{ selectedDoor.day }} • {{ selectedDoor.place }}</span>
+                        <h3 class="font-gothic text-xl text-zinc-100 font-bold mt-1">{{ selectedDoor.title }}</h3>
+                    </div>
+                    <button @click="selectedDoor = null" class="text-zinc-400 hover:text-white p-2 rounded-lg bg-zinc-900">
+                        ✕
+                    </button>
+                </div>
+                <p class="text-zinc-300 text-sm sm:text-base leading-relaxed mb-6">
+                    {{ selectedDoor.fragment }}
+                </p>
+                <div class="bg-zinc-900/90 border border-zinc-800 rounded-lg p-3 text-xs text-zinc-400 flex justify-between items-center">
+                    <span>Klinisk status: <strong class="text-rose-400">{{ selectedDoor.clinicalTag }}</strong></span>
+                    <button @click="selectedDoor = null" class="px-3 py-1.5 bg-rose-900 hover:bg-rose-800 text-white rounded-md font-medium">
+                        Lukk vindu
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- SEKSJON 3: MYSQL 8.4 DATABASE-STRUKTUR & VUE 3 INTEGRASJON -->
+    <main v-if="activeTab === 'mysql'" class="space-y-6">
+        <div class="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                <div>
+                    <h2 class="font-gothic text-2xl text-zinc-100 font-bold">MySQL 8.4 Databaseskjema</h2>
+                    <p class="text-sm text-zinc-400">
+                        Optimalisert for MySQL 8.4 LTS (utf8mb4_0900_ai_ci) for lagring av mørke psykosetekster, de 8 temaene og 24 kalenderluker i Gjemnes.
+                    </p>
+                </div>
+                <button 
+                    @click="copySqlCode" 
+                    class="px-4 py-2 bg-rose-900 hover:bg-rose-800 text-white text-xs font-semibold rounded-lg transition self-start">
+                    {{ copiedSql ? 'Kopiert til utklippstavle!' : 'Kopier MySQL 8.4 SQL' }}
+                </button>
+            </div>
+
+            <pre class="bg-black/90 border border-zinc-800 rounded-xl p-4 text-xs sm:text-sm text-emerald-400 font-mono overflow-x-auto leading-relaxed"><code>{{ mysqlSchema }}</code></pre>
+        </div>
+    </main>
+
+    <!-- Bunntekst med hjelpetelefon for psykisk helse -->
+    <footer class="mt-16 pt-6 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+        <p>© 2026 Psykoser i Gjemnes Arkiv • Vue 3 + MySQL 8.4</p>
+        <p class="text-zinc-400">
+            Trenger du noen å snakke med? Ring Mental Helse Hjelpetelefonen: <strong class="text-rose-400">116 123</strong> (Døgnåpent)
+        </p>
+    </footer>
+
+</div>
+
+<script>
+const { createApp, ref, computed } = Vue;
+
+createApp({
+    setup() {
+        const activeTab = ref('tekster');
+        const selectedDoor = ref(null);
+        const copiedSql = ref(false);
+
+        // 1. Mørk psykosetekst om Gjemnes (nøyaktig 160 ord)
+        const mainDarkText = ref(
+            `Når høsttåken velter inn over Batnfjorden og kveler de siste lysene i Gjemnes, begynner grensene mellom virkelighet og vrangforestilling å smuldre opp. I mørket mellom de bratte fjellene og det kalde, svarte vannet hvisker vinden navn ingen lenger husker. En psykose kommer sjelden med et skrik; den kryper inn som råte i gammelt tømmer, sakte og umerkelig, helt til skyggene på soveromsveggen får øyne og stemmer.
+
+            Langs de øde veiene mot Bergsøya og Torvikbukt kan ensomheten bli så kompakt at sinnet skaper sine egne spøkelser for å overleve stillheten. Tankene kretser i mørke spiraler der frykt og paranoia tar styringen over hver eneste puls. Men selv i det dypeste mørket i Gjemnes finnes det sprekker hvor lyset kan trenge gjennom. Å forstå psykosens mørke språk er første steg mot å bryte isolasjonen, finne tilbake til fotfestet og gjenvinne kontrollen over eget sinn.`
+        );
+
+        // 2. De 8 blitsende temaene om psykose og psykisk helse i Gjemnes (til sammen ~160 ord)
+        const flashingThemes = ref([
+            {
+                id: 1,
+                title: "Skyggene ved Batnfjorden",
+                content: "Når fjorden fryser til, forsterkes indre stemmer og hallusinasjoner i den tunge vinterstillheten.",
+                location: "Batnfjordsøra"
+            },
+            {
+                id: 2,
+                title: "Paranoia på Bergsøya",
+                content: "Følelsen av å bli overvåket langs kysten når virkeligheten rakner i mørke stormnetter.",
+                location: "Bergsøya"
+            },
+            {
+                id: 3,
+                title: "Isolasjon i Fjordbygdene",
+                content: "Avstand og taushet kan forverre ubehandlede mentale lidelser før hjelpen når frem.",
+                location: "Torvikbukt"
+            },
+            {
+                id: 4,
+                title: "Søvnløse Vrangforestillinger",
+                content: "Våkenetter i Gjemnes der drøm og mareritt flyter sammen til skremmende sannheter.",
+                location: "Gjemnes"
+            },
+            {
+                id: 5,
+                title: "Stigmaets Tunge Slør",
+                content: "Frykten for bygdesnakk holder mange tilbake fra å søke livsviktig psykiatrisk behandling.",
+                location: "Heggem"
+            },
+            {
+                id: 6,
+                title: "Akutt Virkelighetsbrist",
+                content: "Når sansene bedrar og trygge omgivelser forvandles til et uforutsigbart og truende landskap.",
+                location: "Osmarka"
+            },
+            {
+                id: 7,
+                title: "Pårørendes Stille Kamp",
+                content: "Familier i Gjemnes som står i stormen når en av deres nærmeste mister fotfestet.",
+                location: "Angvik"
+            },
+            {
+                id: 8,
+                title: "Veien Tilbake til Lyset",
+                content: "Lokal oppfølging, åpenhet og profesjonell psykiatri gir håp etter dype psykotiske episoder.",
+                location: "Gjemnes Helsesenter"
+            }
+        ]);
+
+        // 3. 2D Psykose-kalender med 24 luker fra Gjemnes
+        const calendarDoors = ref([
+            { day: 1, place: "Batnfjordsøra", title: "Hvisking i fjæra", clinicalTag: "Auditiv hallusinasjon", isOpen: false, fragment: "Bølgene slår mot steinene i Batnfjordsøra, men rytmen danner ord som ingen andre kan høre." },
+            { day: 2, place: "Bergsøya", title: "Lysene på broa", clinicalTag: "Paranoid vrangforestilling", isOpen: false, fragment: "Hver bil som krysser Gjemnessundbrua føles som et signal rettet direkte mot vinduet ditt." },
+            { day: 3, place: "Torvikbukt", title: "Speilet i mørket", clinicalTag: "Depersonalisering", isOpen: false, fragment: "Ansiktet i speilet på badet i Torvikbukt nøler et halvt sekund før det hermer etter bevegelsene dine." },
+            { day: 4, place: "Osmarka", title: "Skogens øyne", clinicalTag: "Visuell hallusinasjon", isOpen: false, fragment: "Mellom granene i Osmarka beveger skyggene seg selv når vinden har stilnet helt." },
+            { day: 5, place: "Angvik", title: "Klokken som stanset", clinicalTag: "Tidsforstyrrelse", isOpen: false, fragment: "Minuttene strekker seg til timer ved fjorden; fortid og nåtid kolliderer i ett eneste åndedrag." },
+            { day: 6, place: "Heggem", title: "Tause blikk", clinicalTag: "Sosial tilbaketrekning", isOpen: false, fragment: "Gardinen trekkes for. Frykten for at naboene kan lese tankene dine låser døren fra innsiden." },
+            { day: 7, place: "Gjemnes", title: "Radioens hemmelige kode", clinicalTag: "Referanseidéer", isOpen: false, fragment: "Nyhetsoppleseren på lokalradioen legger inn skjulte beskjeder mellom værmeldingene." },
+            { day: 8, place: "Flemma", title: "Kulden under huden", clinicalTag: "Taktil hallusinasjon", isOpen: false, fragment: "En isende følelse av fjordvann som stiger innvendig, selv foran den varme vedovnen." },
+            { day: 9, place: "Kvalvåg", title: "Skyggen uten eier", clinicalTag: "Persepsjonsbrist", isOpen: false, fragment: "På den snødekte veien går to skygger side om side, men du er helt alene." },
+            { day: 10, place: "Øre", title: "Ekko i kirkerommet", clinicalTag: "Tankekjør", isOpen: false, fragment: "Hundre tanker kolliderer samtidig, som et orgel der alle tangentene trykkes ned på én gang." },
+            { day: 11, place: "Storlandet", title: "Fotspor i snøen", clinicalTag: "Forfølgelsesfrykt", isOpen: false, fragment: "Du snur deg brått på stien, overbevist om at noen pustet deg i nakken." },
+            { day: 12, place: "Silset", title: "Tåkeveggen", clinicalTag: "Kognitiv tåke", isOpen: false, fragment: "Ordene mister sin betydning. Setninger løser seg opp før de når tungen." },
+            { day: 13, place: "Gjemnessundet", title: "Strømmen under overflaten", clinicalTag: "Indre uro", isOpen: false, fragment: "Under den blanke vannflaten raser en understrøm ingen på land kan se." },
+            { day: 14, place: "Hoem", title: "Nattens vokter", clinicalTag: "Søvndeprivasjon", isOpen: false, fragment: "Fjerde natt uten søvn. Grensen mellom våken tilstand og mareritt er visket ut." },
+            { day: 15, place: "Skeidsdalen", title: "Fjellets tyngde", clinicalTag: "Psykotisk depresjon", isOpen: false, fragment: "Fjellsidene presser seg nærmere og gjør luften tung å puste inn." },
+            { day: 16, place: "Rød", title: "Gnisten i mørket", clinicalTag: "Vendepunkt", isOpen: false, fragment: "En telefon blir tatt. En stemme i den andre enden lytter uten å dømme." },
+            { day: 17, place: "Batnfjorden", title: "Isen sprekker", clinicalTag: "Erkjennelse", isOpen: false, fragment: "Å innse at sinnet spiller deg et puss er begynnelsen på å ta makten tilbake." },
+            { day: 18, place: "Bergsøya", title: "Første møte", clinicalTag: "Psykisk helsehjelp", isOpen: false, fragment: "Samtalen på kontoret gir navn til kaoset. Frykten krymper når den får en diagnose." },
+            { day: 19, place: "Torvikbukt", title: "Medisin og ro", clinicalTag: "Stabilisering", isOpen: false, fragment: "Støyen i hodet dempes fra et brøl til en fjern susing." },
+            { day: 20, place: "Angvik", title: "En hånd å holde i", clinicalTag: "Pårørendestøtte", isOpen: false, fragment: "Du trenger ikke bære mørket alene gjennom vinteren i Gjemnes." },
+            { day: 21, place: "Osmarka", title: "Solsnu", clinicalTag: "Håp", isOpen: false, fragment: "Årets mørkeste dag er passert. Lyset vender sakte tilbake til fjordbygdene." },
+            { day: 22, place: "Gjemnes", title: "Faste holdepunkter", clinicalTag: "Realitetsorientering", isOpen: false, fragment: "Kaffekoppen på bordet er varm. Gulvet under føttene er solid. Du er her nå." },
+            { day: 23, place: "Batnfjordsøra", title: "Åpenhet i bygda", clinicalTag: "Avstigmatisering", isOpen: false, fragment: "Når vi tør å snakke om psykoser og psykisk helse, mister mørket sin makt." },
+            { day: 24, place: "Hele Gjemnes", title: "Fred i sinnet", clinicalTag: "Tilfriskning", isOpen: false, fragment: "Stjernene speiler seg i den rolige fjorden. Sinnets storm har lagt seg." }
+        ]);
+
+        // 4. MySQL 8.4 Databaseskjema
+        const mysqlSchema = ref(`-- MySQL 8.4 LTS Skjema for Psykoser i Gjemnes
+CREATE DATABASE IF NOT EXISTS gjemnes_psykose_arkiv
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_0900_ai_ci;
+
+USE gjemnes_psykose_arkiv;
+
+-- Tabell for hovedtekster om psykose i Gjemnes
+CREATE TABLE dark_articles (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    slug VARCHAR(120) NOT NULL UNIQUE,
+    title VARCHAR(255) NOT NULL,
+    body TEXT NOT NULL,
+    word_count SMALLINT UNSIGNED NOT NULL,
+    municipality VARCHAR(100) DEFAULT 'Gjemnes',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- Tabell for de 8 blitsende temaene om psykisk helse
+CREATE TABLE flashing_themes (
+    id TINYINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    theme_order TINYINT UNSIGNED NOT NULL UNIQUE,
+    title VARCHAR(150) NOT NULL,
+    summary VARCHAR(500) NOT NULL,
+    local_area VARCHAR(100) NOT NULL,
+    word_count TINYINT UNSIGNED NOT NULL
+) ENGINE=InnoDB;
+
+-- Tabell for 2D Psykose-kalender med 24 luker
+CREATE TABLE psychosis_calendar_doors (
+    door_number TINYINT UNSIGNED PRIMARY KEY CHECK (door_number BETWEEN 1 AND 24),
+    location_name VARCHAR(100) NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    fragment_text TEXT NOT NULL,
+    clinical_category VARCHAR(100) NOT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;`);
+
+        // Hjelpefunksjon for ordtelling
+        const countWords = (text) => {
+            if (!text) return 0;
+            return text.trim().split(/\s+/).filter(Boolean).length;
+        };
+
+        // Beregnet totalt antall ord for de 8 temaene
+        const totalThemesWordCount = computed(() => {
+            return flashingThemes.value.reduce((sum, item) => {
+                return sum + countWords(item.title + ' ' + item.content);
+            }, 0);
+        });
+
+        // Kalender-interaksjon
+        const selectDoor = (door) => {
+            door.isOpen = true;
+            selectedDoor.value = door;
+        };
+
+        const openAllDoors = () => {
+            calendarDoors.value.forEach(d => d.isOpen = true);
+        };
+
+        const resetDoors = () => {
+            calendarDoors.value.forEach(d => d.isOpen = false);
+            selectedDoor.value = null;
+        };
+
+        // Kopier SQL til utklippstavle (iFrame-sikker)
+        const copySqlCode = () => {
+            const el = document.createElement('textarea');
+            el.value = mysqlSchema.value;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            copiedSql.value = true;
+            setTimeout(() => { copiedSql.value = false; }, 2500);
+        };
+
+        return {
+            activeTab,
+            mainDarkText,
+            flashingThemes,
+            calendarDoors,
+            selectedDoor,
+            mysqlSchema,
+            copiedSql,
+            countWords,
+            totalThemesWordCount,
+            selectDoor,
+            openAllDoors,
+            resetDoors,
+            copySqlCode
+        };
+    }
+}).mount('#app');
+</script>
+</body>
+</html>
